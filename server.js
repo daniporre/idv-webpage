@@ -130,6 +130,19 @@ const SPAM_KEYWORDS = [
     'dear business owner', 'whatsapp marketing', 'telegram', 'airdrop', 'investment opportunity'
 ];
 
+// Cadenas aleatorias tipo "yiQFEQzVHQbxIrCXoNEIpXyR" o "kdBDkoKyWfXPYEakGyiyRrZu":
+// palabras largas que alternan mayúsculas y minúsculas sin sentido.
+function looksRandom(text) {
+    if (!text) return false;
+    return text.split(/\s+/).some(word => {
+        const letters = word.replace(/[^\p{L}]/gu, '');
+        if (letters.length < 10) return false;
+        const caseSwitches = (letters.match(/[a-záéíóúñ][A-ZÁÉÍÓÚÑ]|[A-ZÁÉÍÓÚÑ]{2}[a-záéíóúñ]/g) || []).length;
+        const upperRatio = (letters.match(/[A-ZÁÉÍÓÚÑ]/g) || []).length / letters.length;
+        return caseSwitches >= 3 && upperRatio > 0.2 && upperRatio < 0.8;
+    });
+}
+
 function isGibberishName(name) {
     // Nombres tipo "XyZqwErTy" o "RobertNeedy" generados por bots
     const tokens = name.trim().split(/\s+/);
@@ -137,7 +150,17 @@ function isGibberishName(name) {
         const caseSwitches = (tokens[0].match(/[a-z][A-Z]/g) || []).length;
         if (caseSwitches >= 2) return true;
     }
-    return /[bcdfghjklmnpqrstvwxz]{6,}/i.test(name);
+    return /[bcdfghjklmnpqrstvwxz]{6,}/i.test(name) || looksRandom(name);
+}
+
+// Truco de bots con Gmail: los puntos se ignoran, así que generan miles de direcciones
+// "distintas" para la misma cuenta (a.fow.ozo.y.u.wi2.9@gmail.com).
+function isDottedGmail(email) {
+    const [local, domain] = email.toLowerCase().split('@');
+    if (!/^(gmail|googlemail)\.com$/.test(domain || '')) return false;
+    const dots = (local.match(/\./g) || []).length;
+    const shortSegments = local.split('.').filter(part => part.length <= 2).length;
+    return dots >= 4 || (dots >= 3 && shortSegments >= 2);
 }
 
 function detectSpam(fields) {
@@ -155,6 +178,12 @@ function detectSpam(fields) {
     if (keywordHits.length >= 1) return `keywords:${keywordHits.join(',')}`;
 
     if (isGibberishName(fields.name)) return 'gibberish-name';
+    if (looksRandom(fields.message) || looksRandom(fields.measurements) || looksRandom(fields.address)) {
+        return 'random-text';
+    }
+    // Un mensaje real de más de 15 caracteres siempre tiene algún espacio
+    if (fields.message.length > 15 && !/\s/.test(fields.message)) return 'message-without-spaces';
+    if (isDottedGmail(fields.email)) return 'dotted-gmail';
 
     return null;
 }
