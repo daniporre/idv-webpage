@@ -1,178 +1,113 @@
 /* ===================================
    PRODUCT DETAIL PAGE - JAVASCRIPT
+   La navegación (menú móvil, scroll) la gestiona App en app.js.
    =================================== */
 
-// ============= INICIALIZACIÓN =============
-document.addEventListener('DOMContentLoaded', () => {
-    initProductDetailPage();
-    initNavigation();
-});
+document.addEventListener('DOMContentLoaded', initProductDetailPage);
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function svgIcon(markup) {
+    const template = document.createElement('template');
+    template.innerHTML = markup.trim();
+    return template.content.firstChild;
+}
 
 // ============= CARGAR DETALLE DEL PRODUCTO =============
 function initProductDetailPage() {
-    // Obtener el ID del producto de la URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const productId = urlParams.get('producto');
+    const productId = new URLSearchParams(window.location.search).get('producto');
 
-    if (!productId || !PRODUCT_DATA[productId]) {
-        // Si no hay producto o no existe, redirigir a la página principal
-        window.location.href = 'index.html#productos';
+    if (!productId || typeof PRODUCT_DATA === 'undefined' || !PRODUCT_DATA[productId]) {
+        window.location.replace('index.html#productos');
         return;
     }
 
     const product = PRODUCT_DATA[productId];
 
-    // Actualizar título de la página y breadcrumb
-    document.getElementById('page-title').textContent = `${product.name} | Industrias Dos Vientos`;
+    document.title = `${product.name} | Industrias Dos Vientos`;
+    document.querySelector('meta[name="description"]')
+        ?.setAttribute('content', `${product.name} de aluminio a medida en Pozo Alcón (Jaén). ${product.description}`);
     document.getElementById('breadcrumb-product').textContent = product.name;
 
-    // Cargar header del producto
     loadProductHeader(product);
-
-    // Cargar tipos de producto
     loadProductTypes(product, productId);
-
-    // Cargar características
     loadProductFeatures(product);
-
-    // Actualizar botón de WhatsApp
     updateWhatsAppButton(product);
 }
 
 // ============= CARGAR HEADER =============
 function loadProductHeader(product) {
-    const headerContainer = document.getElementById('product-header');
+    const imageWrapper = el('div', 'product-detail__image');
+    const img = el('img');
+    img.src = product.image;
+    img.alt = product.name;
+    imageWrapper.appendChild(img);
 
-    const html = `
-        <div class="product-detail__image">
-            <img src="${product.image}" alt="${product.name}">
-        </div>
-        <div class="product-detail__header-info">
-            <h1>${product.name}</h1>
-            <p>${product.description}</p>
-        </div>
-    `;
+    const info = el('div', 'product-detail__header-info');
+    info.append(el('h1', '', product.name), el('p', '', product.description));
 
-    headerContainer.innerHTML = html;
+    document.getElementById('product-header').replaceChildren(imageWrapper, info);
 }
 
 // ============= CARGAR TIPOS DE PRODUCTO =============
 function loadProductTypes(product, productId) {
-    const typesContainer = document.getElementById('product-types');
+    const cards = product.types.map(type => {
+        const card = el('div', 'product-detail__type');
+        const list = el('ul');
+        type.features.forEach(feature => list.appendChild(el('li', '', feature)));
 
-    const html = product.types.map(type => `
-        <div class="product-detail__type">
-            <h4>${type.title}</h4>
-            <ul>
-                ${type.features.map(feature => `<li>${feature}</li>`).join('')}
-            </ul>
-            <button class="product-item__btn" onclick="requestQuote('${productId}', '${product.name}', '${type.title}', '${type.id}')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; margin-right: 8px;">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                    <polyline points="22,6 12,13 2,6" />
-                </svg>
-                Solicitar Presupuesto
-            </button>
-        </div>
-    `).join('');
+        const button = el('button', 'product-item__btn');
+        button.type = 'button';
+        button.append(
+            svgIcon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:16px;height:16px;margin-right:8px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>'),
+            document.createTextNode('Solicitar Presupuesto')
+        );
+        button.addEventListener('click', () => requestQuote(productId, product.name, type.title, type.id));
 
-    typesContainer.innerHTML = html;
+        card.append(el('h4', '', type.title), list, button);
+        return card;
+    });
+
+    document.getElementById('product-types').replaceChildren(...cards);
 }
 
 // ============= CARGAR CARACTERÍSTICAS =============
 function loadProductFeatures(product) {
-    const featuresContainer = document.getElementById('product-features');
+    const items = product.features.map(feature => {
+        const item = el('div', 'product-detail__feature');
+        const icon = el('div', 'product-detail__feature-icon');
+        icon.appendChild(svgIcon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'));
+        const content = el('div', 'product-detail__feature-content');
+        content.append(el('h5', '', feature.title), el('p', '', feature.description));
+        item.append(icon, content);
+        return item;
+    });
 
-    const html = product.features.map(feature => `
-        <div class="product-detail__feature">
-            <div class="product-detail__feature-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10" />
-                </svg>
-            </div>
-            <div class="product-detail__feature-content">
-                <h5>${feature.title}</h5>
-                <p>${feature.description}</p>
-            </div>
-        </div>
-    `).join('');
-
-    featuresContainer.innerHTML = html;
+    document.getElementById('product-features').replaceChildren(...items);
 }
 
 // ============= ACTUALIZAR WHATSAPP =============
 function updateWhatsAppButton(product) {
     const whatsappBtn = document.getElementById('whatsapp-btn');
-    if (whatsappBtn) {
-        const message = `Hola, me gustaría información sobre ${product.name}`;
-        whatsappBtn.href = `https://wa.me/34605431127?text=${encodeURIComponent(message)}`;
-    }
+    if (!whatsappBtn) return;
+    const message = `Hola, me gustaría información sobre ${product.name}`;
+    // init-contact.js respeta data-whatsapp-message al regenerar el enlace
+    whatsappBtn.dataset.whatsappMessage = message;
+    whatsappBtn.href = typeof getWhatsAppLink === 'function'
+        ? getWhatsAppLink(message)
+        : `https://wa.me/34605431127?text=${encodeURIComponent(message)}`;
 }
 
 // ============= SOLICITAR PRESUPUESTO =============
 function requestQuote(productId, productName, typeName, typeId) {
-    // Guardar información en sessionStorage
     sessionStorage.setItem('quoteProductId', productId);
     sessionStorage.setItem('quoteProduct', productName);
     sessionStorage.setItem('quoteType', typeName);
     sessionStorage.setItem('quoteTypeId', typeId);
-
-    // Redirigir al formulario de contacto
     window.location.href = 'index.html#contacto';
-}
-
-// ============= NAVEGACIÓN =============
-function initNavigation() {
-    const navToggle = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('nav-menu');
-    const navClose = document.getElementById('nav-close');
-    const navLinks = document.querySelectorAll('.nav__link');
-
-    // Crear overlay para móvil
-    const overlay = document.createElement('div');
-    overlay.className = 'nav-overlay';
-    document.body.appendChild(overlay);
-
-    // Abrir menú
-    if (navToggle) {
-        navToggle.addEventListener('click', () => {
-            navMenu.classList.add('show-menu');
-            overlay.classList.add('show');
-            navToggle.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        });
-    }
-
-    // Cerrar menú
-    const closeMenu = () => {
-        navMenu.classList.remove('show-menu');
-        overlay.classList.remove('show');
-        navToggle.classList.remove('active');
-        document.body.style.overflow = '';
-    };
-
-    if (navClose) {
-        navClose.addEventListener('click', closeMenu);
-    }
-
-    overlay.addEventListener('click', closeMenu);
-
-    // Cerrar al hacer clic en un link
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (window.innerWidth <= 768) {
-                closeMenu();
-            }
-        });
-    });
-
-    // Header scroll effect
-    window.addEventListener('scroll', () => {
-        const header = document.getElementById('header');
-        if (window.scrollY >= 80) {
-            header.style.boxShadow = 'var(--shadow-md)';
-        } else {
-            header.style.boxShadow = 'var(--shadow-sm)';
-        }
-    });
 }

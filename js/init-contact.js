@@ -1,41 +1,28 @@
-// Initialize contact information across the site
+// Sincroniza los datos de contacto de config.js en toda la web.
+// Solo toca enlaces (tel:, mailto:, wa.me) y elementos marcados con data-contact,
+// nunca párrafos de texto libre.
 document.addEventListener('DOMContentLoaded', () => {
-    // Update WhatsApp float button
-    const whatsappBtn = document.getElementById('whatsapp-float-btn');
-    if (whatsappBtn) {
-        whatsappBtn.href = getWhatsAppLink();
-    }
+    if (typeof CONFIG === 'undefined') return;
 
-    // Update all phone links
-    const phoneLinks = document.querySelectorAll('a[href^="tel:"]');
-    phoneLinks.forEach(link => {
+    document.querySelectorAll('a[href^="tel:"]').forEach(link => {
         link.href = getPhoneLink();
-        // Update text if it contains a phone number
-        if (link.textContent.match(/\d{3}/)) {
-            link.textContent = CONFIG.PHONE_FORMATTED;
-        }
     });
 
-    // Update all email links
-    const emailLinks = document.querySelectorAll('a[href^="mailto:"]');
-    emailLinks.forEach(link => {
+    document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
         link.href = `mailto:${CONFIG.EMAIL}`;
-        if (link.textContent.includes('@')) {
-            link.textContent = CONFIG.EMAIL;
-        }
     });
 
-    // Update WhatsApp links in content
-    const whatsappLinks = document.querySelectorAll('a[href*="wa.me"]');
-    whatsappLinks.forEach(link => {
-        link.href = getWhatsAppLink();
+    // Los enlaces de WhatsApp con mensaje propio (data-whatsapp-message) lo conservan
+    document.querySelectorAll('a[href*="wa.me"], #whatsapp-float-btn').forEach(link => {
+        link.href = getWhatsAppLink(link.dataset.whatsappMessage || null);
     });
 
-    // Update address spans
-    const addressElements = document.querySelectorAll('span, p, li');
-    addressElements.forEach(el => {
-        if (el.textContent.includes('Pozo Alcón')) {
-            el.textContent = CONFIG.ADDRESS;
-        }
+    const values = {
+        phone: CONFIG.PHONE_FORMATTED,
+        email: CONFIG.EMAIL
+    };
+    document.querySelectorAll('[data-contact]').forEach(el => {
+        const value = values[el.dataset.contact];
+        if (value) el.textContent = value;
     });
 });

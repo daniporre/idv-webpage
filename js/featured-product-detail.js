@@ -44,7 +44,7 @@ const FEATURED_PRODUCTS_DATA = {
         badge: 'Nuevo',
         badgeType: 'new',
         category: 'puerta-entrada',
-        type: 'puerta-entrada-blindada',
+        type: 'puerta-entrada-seguridad',
         description: 'Puerta de entrada de alta seguridad con acabado en imitación roble. Diseñada para proporcionar máxima protección y elegancia a tu hogar. Incorpora un sistema de cierre multipunto y núcleo aislante para excelente comportamiento térmico y acústico.',
         features: [
             'Panel liso lacado con textura roble',
@@ -293,122 +293,137 @@ window.featuredProducts = Object.keys(FEATURED_PRODUCTS_DATA).map(id => ({
     title: FEATURED_PRODUCTS_DATA[id].name,
     specs: FEATURED_PRODUCTS_DATA[id].specs,
     description: FEATURED_PRODUCTS_DATA[id].description,
-    price: FEATURED_PRODUCTS_DATA[id].price.replace('€', ''),
-    originalPrice: FEATURED_PRODUCTS_DATA[id].oldPrice ? FEATURED_PRODUCTS_DATA[id].oldPrice.replace('€', '') : null,
+    price: FEATURED_PRODUCTS_DATA[id].price,
+    originalPrice: FEATURED_PRODUCTS_DATA[id].oldPrice,
     badge: FEATURED_PRODUCTS_DATA[id].badge,
+    badgeType: FEATURED_PRODUCTS_DATA[id].badgeType,
     image: FEATURED_PRODUCTS_DATA[id].images[0]
 }));
 
+// ============= FUNCIONES COMPARTIDAS =============
+function getFeaturedProductUrl(productId) {
+    return `producto-destacado-detalle.html?id=${encodeURIComponent(productId)}`;
+}
+
+/**
+ * Inicia el flujo de compra de un producto destacado: guarda el producto y
+ * lleva al formulario de contacto (en la misma página si existe).
+ */
+function startFeaturedPurchase(productId) {
+    const product = FEATURED_PRODUCTS_DATA[productId];
+    if (!product) return;
+
+    sessionStorage.setItem('purchaseMode', 'true');
+    sessionStorage.setItem('quoteProductId', product.category);
+    sessionStorage.setItem('quoteTypeId', product.type);
+    sessionStorage.setItem('quoteProduct', product.name);
+    sessionStorage.setItem('quoteType', product.specs);
+    sessionStorage.setItem('productPrice', product.price);
+
+    if (document.getElementById('budget-form') && typeof App !== 'undefined') {
+        App.prefillFormFromQuote();
+    } else {
+        window.location.href = 'index.html#contacto';
+    }
+}
+
 // Inicializar página cuando el DOM esté listo (solo en la página de detalle)
 document.addEventListener('DOMContentLoaded', () => {
-    // Solo ejecutar si estamos en la página de detalle
     if (document.getElementById('product-title')) {
         initFeaturedProductDetail();
     }
 });
 
+function createIcon(markup) {
+    const template = document.createElement('template');
+    template.innerHTML = markup.trim();
+    return template.content.firstChild;
+}
+
+function fillList(listElement, items, iconMarkup) {
+    listElement.replaceChildren(...items.map(text => {
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = text;
+        li.append(createIcon(iconMarkup), span);
+        return li;
+    }));
+}
+
 function initFeaturedProductDetail() {
-    // Obtener el ID del producto de sessionStorage
-    const productId = sessionStorage.getItem('selectedProductId');
+    // El ID viene en la URL (?id=...) para que el enlace se pueda compartir.
+    // Se mantiene sessionStorage como respaldo para enlaces antiguos.
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get('id') || sessionStorage.getItem('selectedProductId');
 
     if (!productId || !FEATURED_PRODUCTS_DATA[productId]) {
-        // Si no hay producto válido, redirigir a inicio
-        window.location.href = 'index.html#productos-destacados';
+        window.location.replace('productos-destacados-listado.html');
         return;
+    }
+
+    if (!params.get('id')) {
+        history.replaceState(null, '', getFeaturedProductUrl(productId));
     }
 
     const product = FEATURED_PRODUCTS_DATA[productId];
 
-    // Actualizar título de la página
-    document.getElementById('page-title').textContent = `${product.name} | Industrias Dos Vientos`;
-
-    // Actualizar breadcrumb
+    document.title = `${product.name} | Industrias Dos Vientos`;
+    document.querySelector('meta[name="description"]')
+        ?.setAttribute('content', `${product.name} (${product.specs}) por ${product.price}. ${product.description.slice(0, 120)}…`);
     document.getElementById('breadcrumb-product').textContent = product.name;
 
-    // Actualizar header
     const badge = document.getElementById('product-badge');
-    badge.textContent = product.badge;
+    badge.textContent = product.badge || '';
+    badge.hidden = !product.badge;
     badge.className = `featured-product-detail__badge featured-product-detail__badge--${product.badgeType}`;
 
     document.getElementById('product-title').textContent = product.name;
     document.getElementById('product-specs').textContent = product.specs;
 
-    // Actualizar galería
+    // Galería
     const mainImage = document.getElementById('main-image');
     mainImage.src = product.images[0];
     mainImage.alt = product.name;
 
     const thumbnailsContainer = document.getElementById('thumbnails-container');
-    thumbnailsContainer.innerHTML = '';
+    thumbnailsContainer.replaceChildren();
+    thumbnailsContainer.hidden = product.images.length < 2;
     product.images.forEach((image, index) => {
-        const thumbnail = document.createElement('div');
+        const thumbnail = document.createElement('button');
+        thumbnail.type = 'button';
         thumbnail.className = `featured-product-detail__thumbnail ${index === 0 ? 'active' : ''}`;
-        thumbnail.innerHTML = `<img src="${image}" alt="${product.name} - Vista ${index + 1}">`;
+        thumbnail.setAttribute('aria-label', `Ver imagen ${index + 1}`);
+        const img = document.createElement('img');
+        img.src = image;
+        img.alt = `${product.name} - Vista ${index + 1}`;
+        thumbnail.appendChild(img);
         thumbnail.addEventListener('click', () => {
             mainImage.src = image;
-            document.querySelectorAll('.featured-product-detail__thumbnail').forEach(t => t.classList.remove('active'));
+            thumbnailsContainer.querySelectorAll('.featured-product-detail__thumbnail').forEach(t => t.classList.remove('active'));
             thumbnail.classList.add('active');
         });
         thumbnailsContainer.appendChild(thumbnail);
     });
 
-    // Actualizar precio
+    // Precio
     const priceElement = document.getElementById('product-price');
     const oldPriceElement = document.getElementById('product-price-old');
-
     priceElement.textContent = product.price;
+    oldPriceElement.textContent = product.oldPrice || '';
+    oldPriceElement.hidden = !product.oldPrice;
 
-    if (product.oldPrice) {
-        oldPriceElement.textContent = product.oldPrice;
-        oldPriceElement.style.display = 'inline';
-    } else {
-        oldPriceElement.style.display = 'none';
-    }
-
-    // Actualizar descripción
     document.getElementById('product-description').textContent = product.description;
 
-    // Actualizar características
-    const featuresList = document.getElementById('product-features-list');
-    featuresList.innerHTML = '';
-    product.features.forEach(feature => {
-        const li = document.createElement('li');
-        li.innerHTML = `
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span>${feature}</span>
-        `;
-        featuresList.appendChild(li);
-    });
+    fillList(
+        document.getElementById('product-features-list'),
+        product.features,
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+    );
+    fillList(
+        document.getElementById('product-specifications-list'),
+        product.specifications,
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>'
+    );
 
-    // Actualizar especificaciones
-    const specsList = document.getElementById('product-specifications-list');
-    specsList.innerHTML = '';
-    product.specifications.forEach(spec => {
-        const li = document.createElement('li');
-        li.innerHTML = `
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="9 11 12 14 22 4"></polyline>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-            </svg>
-            <span>${spec}</span>
-        `;
-        specsList.appendChild(li);
-    });
-
-    // Configurar botón "Comprar Ahora"
-    const buyButton = document.getElementById('buy-now-btn');
-    buyButton.addEventListener('click', () => {
-        // Guardar información en sessionStorage
-        sessionStorage.setItem('purchaseMode', 'true');
-        sessionStorage.setItem('quoteProductId', product.category);
-        sessionStorage.setItem('quoteTypeId', product.type);
-        sessionStorage.setItem('quoteProduct', product.name);
-        sessionStorage.setItem('quoteType', product.specs);
-        sessionStorage.setItem('productPrice', product.price);
-
-        // Redirigir al formulario
-        window.location.href = 'index.html#contacto';
-    });
+    document.getElementById('buy-now-btn').addEventListener('click', () => startFeaturedPurchase(productId));
 }

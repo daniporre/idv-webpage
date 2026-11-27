@@ -3,142 +3,147 @@
    Funcionalidad interactiva y gestión de formularios
    =================================== */
 
-
 // ============= ESTADO DE LA APLICACIÓN =============
 const App = {
+    requestType: 'Presupuesto',
+    formToken: null,
+    formTokenIssuedAt: 0,
+    turnstileWidgetId: null,
+
     init() {
         this.initNavigation();
         this.initSmoothScroll();
         this.initFAQ();
         this.initForm();
         this.initScrollEffects();
-        this.initGallery();
         this.initProductTabs();
         this.initProductDetail();
         this.initFeaturedProducts();
         this.initHeroCarousel();
+        this.initFooterYear();
     },
 
     // ============= NAVEGACIÓN =============
     initNavigation() {
+        const header = document.getElementById('header');
         const navToggle = document.getElementById('nav-toggle');
         const navMenu = document.getElementById('nav-menu');
         const navClose = document.getElementById('nav-close');
         const navLinks = document.querySelectorAll('.nav__link');
-        
-        // Crear overlay para móvil
-        const overlay = document.createElement('div');
-        overlay.className = 'nav-overlay';
-        document.body.appendChild(overlay);
-        
-        // Abrir menú
-        if (navToggle) {
-            navToggle.addEventListener('click', () => {
+
+        if (navMenu && navToggle) {
+            const overlay = document.createElement('div');
+            overlay.className = 'nav-overlay';
+            document.body.appendChild(overlay);
+
+            const openMenu = () => {
                 navMenu.classList.add('show-menu');
                 overlay.classList.add('show');
                 navToggle.classList.add('active');
+                navToggle.setAttribute('aria-expanded', 'true');
                 document.body.style.overflow = 'hidden';
+            };
+
+            const closeMenu = () => {
+                navMenu.classList.remove('show-menu');
+                overlay.classList.remove('show');
+                navToggle.classList.remove('active');
+                navToggle.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            };
+
+            navToggle.addEventListener('click', () => {
+                navMenu.classList.contains('show-menu') ? closeMenu() : openMenu();
             });
-        }
-        
-        // Cerrar menú
-        const closeMenu = () => {
-            navMenu.classList.remove('show-menu');
-            overlay.classList.remove('show');
-            navToggle.classList.remove('active');
-            document.body.style.overflow = '';
-        };
-        
-        if (navClose) {
-            navClose.addEventListener('click', closeMenu);
-        }
-        
-        overlay.addEventListener('click', closeMenu);
-        
-        // Cerrar al hacer clic en un link
-        navLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                if (window.innerWidth <= 768) {
-                    closeMenu();
-                }
+            navClose?.addEventListener('click', closeMenu);
+            overlay.addEventListener('click', closeMenu);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && navMenu.classList.contains('show-menu')) closeMenu();
             });
-        });
-        
-        // Header scroll effect
-        window.addEventListener('scroll', () => {
-            const header = document.getElementById('header');
-            if (window.scrollY >= 80) {
-                header.style.boxShadow = 'var(--shadow-md)';
-            } else {
-                header.style.boxShadow = 'var(--shadow-sm)';
+            navLinks.forEach(link => link.addEventListener('click', closeMenu));
+        }
+
+        // Sombra del header y enlace activo (agrupados en un solo listener con rAF)
+        const sections = document.querySelectorAll('section[id]');
+        let ticking = false;
+        const onScroll = () => {
+            if (header) {
+                header.style.boxShadow = window.scrollY >= 80 ? 'var(--shadow-md)' : 'var(--shadow-sm)';
             }
-        });
-        
-        // Active link on scroll
-        this.updateActiveLink();
-        window.addEventListener('scroll', () => this.updateActiveLink());
+            this.updateActiveLink(sections);
+            ticking = false;
+        };
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(onScroll);
+            }
+        }, { passive: true });
+        onScroll();
     },
 
-    updateActiveLink() {
-        const sections = document.querySelectorAll('section[id]');
-        const scrollY = window.pageYOffset;
+    updateActiveLink(sections) {
+        if (!sections.length) return;
+        const scrollY = window.scrollY;
 
         sections.forEach(section => {
-            const sectionHeight = section.offsetHeight;
-            const sectionTop = section.offsetTop - 100;
-            const sectionId = section.getAttribute('id');
-            const navLink = document.querySelector(`.nav__link[href="#${sectionId}"]`);
-
-            if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-                navLink?.classList.add('active');
-            } else {
-                navLink?.classList.remove('active');
-            }
+            const navLink = document.querySelector(`.nav__link[href="#${section.id}"]`);
+            if (!navLink) return;
+            const top = section.offsetTop - 100;
+            const isActive = scrollY > top && scrollY <= top + section.offsetHeight;
+            navLink.classList.toggle('active', isActive);
         });
     },
 
     // ============= SMOOTH SCROLL =============
     initSmoothScroll() {
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                const href = this.getAttribute('href');
-                
-                // Ignorar enlaces sin hash válido
-                if (href === '#' || href === '') return;
-                
+            anchor.addEventListener('click', (e) => {
+                const href = anchor.getAttribute('href');
+                if (!href || href === '#') return;
+
                 const target = document.querySelector(href);
                 if (target) {
                     e.preventDefault();
-                    const headerHeight = 80;
-                    const targetPosition = target.offsetTop - headerHeight;
-                    
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
+                    this.scrollToElement(target);
+                    history.replaceState(null, '', href);
                 }
             });
         });
     },
 
+    scrollToElement(target) {
+        const header = document.getElementById('header');
+        const headerHeight = header ? header.offsetHeight : 80;
+        const top = target.getBoundingClientRect().top + window.scrollY - headerHeight;
+        window.scrollTo({ top, behavior: 'smooth' });
+    },
+
     // ============= FAQ (PREGUNTAS FRECUENTES) =============
     initFAQ() {
         const faqItems = document.querySelectorAll('.faq__item');
-        
-        faqItems.forEach(item => {
+
+        faqItems.forEach((item, index) => {
             const question = item.querySelector('.faq__question');
-            
+            const answer = item.querySelector('.faq__answer');
+            if (!question) return;
+
+            const answerId = `faq-answer-${index}`;
+            if (answer) answer.id = answerId;
+            question.setAttribute('aria-controls', answerId);
+            question.setAttribute('aria-expanded', 'false');
+
             question.addEventListener('click', () => {
                 const isActive = item.classList.contains('active');
-                
-                // Cerrar todos los items
+
                 faqItems.forEach(otherItem => {
                     otherItem.classList.remove('active');
+                    otherItem.querySelector('.faq__question')?.setAttribute('aria-expanded', 'false');
                 });
-                
-                // Abrir el clickeado si no estaba activo
+
                 if (!isActive) {
                     item.classList.add('active');
+                    question.setAttribute('aria-expanded', 'true');
                 }
             });
         });
@@ -147,17 +152,74 @@ const App = {
     // ============= FORMULARIO DE CONTACTO =============
     initForm() {
         const form = document.getElementById('budget-form');
+        if (!form) return;
+
         const formStatus = document.getElementById('form-status');
 
-        if (form) {
-            // Inicializar selector de tipos de producto
-            this.initProductTypeSelector();
+        this.initProductTypeSelector();
+        this.prefillFormFromQuote();
+        this.fetchFormToken();
+        this.initTurnstile();
 
-            // Pre-rellenar formulario si viene de un producto específico
-            this.prefillFormFromQuote();
+        // Quitar el estado de error en cuanto el usuario corrige el campo
+        form.addEventListener('input', (e) => {
+            if (e.target.classList.contains('is-invalid')) {
+                e.target.classList.remove('is-invalid');
+                e.target.removeAttribute('aria-invalid');
+            }
+        });
 
-            form.addEventListener('submit', (e) => this.handleFormSubmit(e, form, formStatus));
+        form.addEventListener('submit', (e) => this.handleFormSubmit(e, form, formStatus));
+    },
+
+    async fetchFormToken() {
+        try {
+            const response = await fetch('/api/form-token', { cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const { token } = await response.json();
+            this.formToken = token;
+            this.formTokenIssuedAt = Date.now();
+        } catch (error) {
+            console.error('No se pudo obtener el token del formulario:', error);
+            this.formToken = null;
         }
+    },
+
+    async ensureFreshToken() {
+        const MAX_AGE = 5 * 60 * 60 * 1000; // el servidor acepta hasta 6 h
+        const MIN_AGE = 5000;               // el servidor exige al menos 4 s
+
+        if (!this.formToken || Date.now() - this.formTokenIssuedAt > MAX_AGE) {
+            await this.fetchFormToken();
+        }
+        const wait = MIN_AGE - (Date.now() - this.formTokenIssuedAt);
+        if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+        return this.formToken;
+    },
+
+    initTurnstile() {
+        const siteKey = typeof CONFIG !== 'undefined' ? CONFIG.TURNSTILE_SITE_KEY : '';
+        const container = document.getElementById('turnstile-container');
+        if (!siteKey || !container) return;
+
+        window.onTurnstileLoad = () => {
+            this.turnstileWidgetId = window.turnstile.render(container, {
+                sitekey: siteKey,
+                language: 'es',
+                appearance: 'interaction-only'
+            });
+        };
+
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+    },
+
+    getTurnstileToken() {
+        if (this.turnstileWidgetId === null || !window.turnstile) return '';
+        return window.turnstile.getResponse(this.turnstileWidgetId) || '';
     },
 
     initProductTypeSelector() {
@@ -167,42 +229,38 @@ const App = {
 
         if (!categorySelect || !typeSelect || !typeContainer) return;
 
-        // Cuando cambia la categoría, cargar los tipos
-        categorySelect.addEventListener('change', (e) => {
-            const productId = e.target.value;
+        const hideTypes = () => {
+            typeContainer.hidden = true;
+            typeSelect.required = false;
+            typeSelect.innerHTML = '<option value="">Primero selecciona una categoría</option>';
+        };
 
-            if (productId === 'otro' || !productId) {
-                // Ocultar selector de tipos si es "Otro" o no hay selección
-                typeContainer.style.display = 'none';
-                typeSelect.required = false;
-                typeSelect.innerHTML = '<option value="">Primero selecciona una categoría</option>';
+        categorySelect.addEventListener('change', () => {
+            const productId = categorySelect.value;
+            const product = typeof PRODUCT_DATA !== 'undefined' ? PRODUCT_DATA[productId] : null;
+
+            if (!product) {
+                hideTypes();
                 return;
             }
 
-            // Verificar si existe en PRODUCT_DATA
-            if (typeof PRODUCT_DATA !== 'undefined' && PRODUCT_DATA[productId]) {
-                const product = PRODUCT_DATA[productId];
+            typeSelect.innerHTML = '<option value="">Selecciona un tipo</option>';
+            product.types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.id;
+                option.textContent = type.title;
+                typeSelect.appendChild(option);
+            });
 
-                // Cargar tipos del producto
-                typeSelect.innerHTML = '<option value="">Selecciona un tipo</option>';
-                product.types.forEach(type => {
-                    const option = document.createElement('option');
-                    option.value = type.id;
-                    option.textContent = type.title;
-                    typeSelect.appendChild(option);
-                });
-
-                // Mostrar selector de tipos
-                typeContainer.style.display = 'block';
-                typeSelect.required = true;
-            } else {
-                // Si no hay datos del producto, ocultar selector
-                typeContainer.style.display = 'none';
-                typeSelect.required = false;
-            }
+            typeContainer.hidden = false;
+            typeSelect.required = true;
         });
     },
 
+    /**
+     * Rellena el formulario con el producto elegido en otra página (detalle de producto
+     * o producto destacado). Los datos llegan por sessionStorage.
+     */
     prefillFormFromQuote() {
         const productId = sessionStorage.getItem('quoteProductId');
         const typeId = sessionStorage.getItem('quoteTypeId');
@@ -211,165 +269,149 @@ const App = {
         const isPurchaseMode = sessionStorage.getItem('purchaseMode') === 'true';
         const productPrice = sessionStorage.getItem('productPrice');
 
-        if (productId && typeId) {
-            // Esperar un momento para que el DOM esté listo
-            setTimeout(() => {
-                const categorySelect = document.getElementById('product-category');
-                const typeSelect = document.getElementById('product-type');
-                const typeContainer = document.getElementById('product-type-container');
-                const formTitle = document.querySelector('.contact__form h3');
-                const submitButton = document.querySelector('.contact__form button[type="submit"]');
+        ['quoteProduct', 'quoteType', 'quoteTypeId', 'quoteProductId', 'purchaseMode', 'productPrice']
+            .forEach(key => sessionStorage.removeItem(key));
 
-                // Cambiar el título y botón del formulario según el modo
-                if (isPurchaseMode) {
-                    if (formTitle) {
-                        formTitle.textContent = 'Solicitar Compra';
-                    }
-                    if (submitButton) {
-                        const buttonText = submitButton.querySelector('span');
-                        if (buttonText) {
-                            buttonText.textContent = 'Solicitar Compra';
-                        }
-                    }
-                }
+        if (!productId && !productName) return;
 
-                if (categorySelect) {
-                    // Seleccionar la categoría
-                    categorySelect.value = productId;
+        const categorySelect = document.getElementById('product-category');
+        const typeSelect = document.getElementById('product-type');
+        const messageField = document.getElementById('message');
+        const formTitle = document.getElementById('contact-title');
+        const submitLabel = document.querySelector('#budget-form button[type="submit"] .btn__label');
 
-                    // Disparar el evento change para cargar los tipos
-                    const event = new Event('change');
-                    categorySelect.dispatchEvent(event);
+        this.requestType = isPurchaseMode ? 'Compra' : 'Presupuesto';
+        if (formTitle) formTitle.textContent = isPurchaseMode ? 'Solicita tu Compra' : 'Solicita tu Presupuesto';
+        if (submitLabel) submitLabel.textContent = isPurchaseMode ? 'Solicitar Compra' : 'Enviar Solicitud';
 
-                    // Esperar a que se carguen los tipos y seleccionar el tipo específico
-                    setTimeout(() => {
-                        if (typeSelect) {
-                            typeSelect.value = typeId;
-                        }
+        if (categorySelect) {
+            const hasCategory = [...categorySelect.options].some(opt => opt.value === productId);
+            categorySelect.value = hasCategory ? productId : 'otro';
+            categorySelect.dispatchEvent(new Event('change'));
 
-                        // Rellenar el campo de mensaje
-                        const messageField = document.getElementById('message');
-                        if (messageField && !messageField.value && productName && typeName) {
-                            if (isPurchaseMode && productPrice) {
-                                messageField.value = `Quiero comprar:\n${productName}\n${typeName}\nPrecio: ${productPrice}\n\nPor favor, confirmen disponibilidad y proceso de compra.`;
-                            } else {
-                                messageField.value = `Estoy interesado/a en ${productName} - ${typeName}.\n\n`;
-                            }
-                        }
-
-                        // Hacer scroll al formulario
-                        const contactSection = document.getElementById('contacto');
-                        if (contactSection) {
-                            contactSection.scrollIntoView({ behavior: 'smooth' });
-                        }
-                    }, 100);
-                }
-
-                // Limpiar sessionStorage después de usar
-                sessionStorage.removeItem('quoteProduct');
-                sessionStorage.removeItem('quoteType');
-                sessionStorage.removeItem('quoteTypeId');
-                sessionStorage.removeItem('quoteProductId');
-                sessionStorage.removeItem('purchaseMode');
-                sessionStorage.removeItem('productPrice');
-            }, 300);
+            if (hasCategory && typeSelect && typeId) {
+                const hasType = [...typeSelect.options].some(opt => opt.value === typeId);
+                if (hasType) typeSelect.value = typeId;
+            }
         }
+
+        if (messageField && productName) {
+            messageField.value = isPurchaseMode
+                ? `Quiero comprar:\n${productName}${typeName ? `\n${typeName}` : ''}${productPrice ? `\nPrecio: ${productPrice}` : ''}\n\nPor favor, confirmen disponibilidad y proceso de compra.`
+                : `Estoy interesado/a en ${productName}${typeName ? ` - ${typeName}` : ''}.\n\n`;
+        }
+
+        const contactSection = document.getElementById('contacto');
+        if (contactSection) {
+            // Esperar a que el layout esté estable antes de desplazar
+            requestAnimationFrame(() => this.scrollToElement(contactSection));
+        }
+    },
+
+    getSelectedText(select) {
+        if (!select || !select.value) return '';
+        return select.options[select.selectedIndex]?.textContent.trim() || '';
     },
 
     async handleFormSubmit(e, form, formStatus) {
         e.preventDefault();
 
-        // Validar formulario
         if (!this.validateForm(form)) {
-            this.showFormStatus(formStatus, 'error', 'Por favor, completa todos los campos requeridos.');
+            this.showFormStatus(formStatus, 'error', 'Revisa los campos marcados en rojo.');
+            form.querySelector('.is-invalid')?.focus();
             return;
         }
 
-        // Detectar si es modo compra (viene de producto destacado)
-        const isPurchaseMode = sessionStorage.getItem('purchaseMode') === 'true';
-        const requestType = isPurchaseMode ? 'Compra' : 'Presupuesto';
-
-        // Obtener datos del formulario
-        const formData = new FormData(form);
-        const data = {
-            requestType: requestType,
-            name: formData.get('name'),
-            phone: formData.get('phone'),
-            email: formData.get('email'),
-            address: formData.get('address'),
-            productType: formData.get('product-type'),
-            measurements: formData.get('measurements'),
-            quantity: formData.get('quantity'),
-            message: formData.get('message')
-        };
-        
-        // Mostrar loading
         const submitButton = form.querySelector('button[type="submit"]');
-        const originalButtonText = submitButton.innerHTML;
+        const submitLabel = submitButton.querySelector('.btn__label');
+        const originalLabel = submitLabel ? submitLabel.textContent : '';
         submitButton.disabled = true;
-        submitButton.innerHTML = '<span>Enviando...</span>';
         submitButton.classList.add('loading');
-        
+        if (submitLabel) submitLabel.textContent = 'Enviando...';
+        this.hideFormStatus(formStatus);
+
+        const formData = new FormData(form);
+        const getField = (name) => (formData.get(name) || '').toString();
+
         try {
+            const formToken = await this.ensureFreshToken();
+            const data = {
+                requestType: this.requestType,
+                name: getField('name'),
+                phone: getField('phone'),
+                email: getField('email'),
+                address: getField('address'),
+                productCategory: this.getSelectedText(document.getElementById('product-category')),
+                productType: this.getSelectedText(document.getElementById('product-type')),
+                measurements: getField('measurements'),
+                quantity: getField('quantity'),
+                message: getField('message'),
+                privacy: form.querySelector('#privacy')?.checked === true,
+                website: getField('website'), // honeypot
+                formToken,
+                turnstileToken: this.getTurnstileToken()
+            };
+
             await this.sendEmail(data);
 
-            // Éxito
-            this.showFormStatus(formStatus, 'success', '¡Gracias! Hemos recibido tu solicitud. Te contactaremos pronto.');
-            //form.reset();
-
-            // Limpiar purchaseMode después de enviar
-            sessionStorage.removeItem('purchaseMode');
-
-            // Scroll al mensaje de éxito
+            this.showFormStatus(formStatus, 'success', '¡Gracias! Hemos recibido tu solicitud. Te contactaremos lo antes posible.');
+            form.reset();
+            document.getElementById('product-category')?.dispatchEvent(new Event('change'));
+            this.requestType = 'Presupuesto';
+            this.fetchFormToken();
             formStatus.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
         } catch (error) {
             console.error('Error al enviar el formulario:', error);
             this.showFormStatus(
                 formStatus,
                 'error',
-                'Hubo un error al enviar tu solicitud. Por favor, inténtalo de nuevo o contáctanos directamente por teléfono o WhatsApp.'
+                error.userMessage ||
+                'Hubo un error al enviar tu solicitud. Inténtalo de nuevo o contáctanos por teléfono o WhatsApp.'
             );
+            if (error.code === 'TOKEN_EXPIRED') this.formToken = null;
         } finally {
+            if (window.turnstile && this.turnstileWidgetId !== null) window.turnstile.reset(this.turnstileWidgetId);
             submitButton.disabled = false;
-            submitButton.innerHTML = originalButtonText;
             submitButton.classList.remove('loading');
+            if (submitLabel) submitLabel.textContent = originalLabel;
         }
     },
 
     validateForm(form) {
-        const requiredFields = form.querySelectorAll('[required]');
         let isValid = true;
-        
-        requiredFields.forEach(field => {
-            if (!field.value.trim()) {
+
+        const markInvalid = (field, invalid) => {
+            field.classList.toggle('is-invalid', invalid);
+            if (invalid) {
+                field.setAttribute('aria-invalid', 'true');
                 isValid = false;
-                field.style.borderColor = 'var(--color-error)';
             } else {
-                field.style.borderColor = '';
+                field.removeAttribute('aria-invalid');
             }
+        };
+
+        form.querySelectorAll('[required]').forEach(field => {
+            const empty = field.type === 'checkbox' ? !field.checked : !field.value.trim();
+            markInvalid(field, empty);
         });
-        
-        // Validar email
+
         const emailField = form.querySelector('[type="email"]');
-        if (emailField && emailField.value) {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(emailField.value)) {
-                isValid = false;
-                emailField.style.borderColor = 'var(--color-error)';
-            }
+        if (emailField && emailField.value.trim()) {
+            markInvalid(emailField, !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(emailField.value.trim()));
         }
-        
-        // Validar teléfono
+
         const phoneField = form.querySelector('[type="tel"]');
-        if (phoneField && phoneField.value) {
-            const phoneRegex = /^[0-9\s\+\-\(\)]{9,}$/;
-            if (!phoneRegex.test(phoneField.value)) {
-                isValid = false;
-                phoneField.style.borderColor = 'var(--color-error)';
-            }
+        if (phoneField && phoneField.value.trim()) {
+            const digits = phoneField.value.replace(/\D/g, '');
+            const validChars = /^[\d\s+\-().]+$/.test(phoneField.value.trim());
+            markInvalid(phoneField, !validChars || digits.length < 9 || digits.length > 15);
         }
-        
+
+        const messageField = form.querySelector('#message');
+        if (messageField && messageField.value.trim() && messageField.value.trim().length < 10) {
+            markInvalid(messageField, true);
+        }
+
         return isValid;
     },
 
@@ -381,89 +423,50 @@ const App = {
         });
 
         if (!response.ok) {
-            const err = await response.json();
-            throw new Error(err.error || 'Error al enviar el mensaje.');
+            const err = await response.json().catch(() => ({}));
+            const error = new Error(err.error || `HTTP ${response.status}`);
+            error.userMessage = err.error;
+            error.code = err.code;
+            throw error;
         }
     },
 
-    getProductTypeName(value) {
-        const productTypes = {
-            'ventanas-correderas': 'Ventanas Correderas',
-            'ventanas-abatibles': 'Ventanas Abatibles',
-            'ventanas-replegables': 'Ventanas Replegables',
-            'puertas-correderas': 'Puertas Correderas',
-            'puertas-abatibles': 'Puertas Abatibles',
-            'puertas-entrada': 'Puertas de Entrada',
-            'puertas-cochera': 'Puertas de Cochera',
-            'mosquiteras-fijas': 'Mosquiteras Fijas',
-            'mosquiteras-correderas': 'Mosquiteras Correderas',
-            'mosquiteras-enrollables': 'Mosquiteras Enrollables',
-            'otro': 'Otro'
-        };
-        return productTypes[value] || value;
+    showFormStatus(statusElement, type, message) {
+        if (!statusElement) return;
+        clearTimeout(this.statusTimeout);
+        statusElement.className = `form__status form__status--${type}`;
+        statusElement.textContent = message;
+        statusElement.hidden = false;
+
+        if (type === 'success') {
+            this.statusTimeout = setTimeout(() => this.hideFormStatus(statusElement), 15000);
+        }
     },
 
-    showFormStatus(statusElement, type, message) {
+    hideFormStatus(statusElement) {
+        if (!statusElement) return;
+        statusElement.hidden = true;
         statusElement.className = 'form__status';
-        statusElement.classList.add(`form__status--${type}`);
-        statusElement.textContent = message;
-        
-        // Auto-ocultar después de 10 segundos
-        setTimeout(() => {
-            statusElement.style.display = 'none';
-        }, 10000);
+        statusElement.textContent = '';
     },
 
     // ============= EFECTOS DE SCROLL =============
     initScrollEffects() {
-        // Intersection Observer para animaciones al hacer scroll
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-        
+        if (!('IntersectionObserver' in window)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
                 }
             });
-        }, observerOptions);
-        
-        // Observar elementos que queremos animar
-        const animatedElements = document.querySelectorAll(`
-            .service-card,
-            .product-category,
-            .gallery__item,
-            .faq__item,
-            .certification-badge
-        `);
-        
-        animatedElements.forEach(el => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(20px)';
-            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.service-card, .faq__item, .certification-badge').forEach(el => {
+            el.classList.add('reveal');
             observer.observe(el);
-        });
-    },
-
-    // ============= GALERÍA =============
-    initGallery() {
-        const galleryItems = document.querySelectorAll('.gallery__item');
-
-        galleryItems.forEach(item => {
-            item.addEventListener('click', function() {
-                const img = this.querySelector('.gallery__img');
-                if (img) {
-                    // Aquí podrías abrir un lightbox o modal
-                    // Por ahora solo hacemos un efecto visual
-                    this.style.transform = 'scale(0.95)';
-                    setTimeout(() => {
-                        this.style.transform = '';
-                    }, 200);
-                }
-            });
         });
     },
 
@@ -474,149 +477,73 @@ const App = {
 
         if (tabs.length === 0 || categories.length === 0) return;
 
-        // Mostrar solo la primera categoría al inicio
-        categories.forEach((category, index) => {
-            if (index === 0) {
-                category.style.display = 'block';
-            } else {
-                category.style.display = 'none';
-            }
-        });
+        const showCategory = (name, animate) => {
+            tabs.forEach(t => {
+                const active = t.dataset.category === name;
+                t.classList.toggle('products__tab--active', active);
+                t.setAttribute('aria-selected', String(active));
+            });
 
-        // Manejar clicks en tabs
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const targetCategory = tab.dataset.category;
-
-                // Remover clase activa de todos los tabs
-                tabs.forEach(t => t.classList.remove('products__tab--active'));
-
-                // Añadir clase activa al tab clickeado
-                tab.classList.add('products__tab--active');
-
-                // Ocultar todas las categorías
-                categories.forEach(category => {
-                    category.style.display = 'none';
-                });
-
-                // Mostrar la categoría seleccionada
-                const activeCategory = document.querySelector(`.product-category[data-category="${targetCategory}"]`);
-                if (activeCategory) {
-                    activeCategory.style.display = 'block';
-
-                    // Animar la entrada
-                    activeCategory.style.opacity = '0';
-                    activeCategory.style.transform = 'translateY(20px)';
-
-                    setTimeout(() => {
-                        activeCategory.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-                        activeCategory.style.opacity = '1';
-                        activeCategory.style.transform = 'translateY(0)';
-                    }, 10);
+            categories.forEach(category => {
+                const active = category.dataset.category === name;
+                category.hidden = !active;
+                if (active && animate) {
+                    category.classList.remove('product-category--enter');
+                    void category.offsetWidth; // reiniciar la animación
+                    category.classList.add('product-category--enter');
                 }
             });
+        };
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => showCategory(tab.dataset.category, true));
         });
+
+        showCategory(tabs[0].dataset.category, false);
     },
 
     // ============= DETALLE DE PRODUCTO =============
     initProductDetail() {
-        // Usar delegación de eventos para manejar clicks en botones de productos
-        // Esto funciona incluso si los productos se ocultan/muestran dinámicamente
         document.addEventListener('click', (e) => {
-            // Verificar si el click fue en un botón de producto
-            if (e.target.classList.contains('product-item__btn') ||
-                e.target.closest('.product-item__btn')) {
+            const button = e.target.closest('.product-item__btn');
+            if (!button) return;
 
+            const productItem = button.closest('.product-item');
+            const productId = productItem?.dataset.product;
+            if (productId) {
                 e.preventDefault();
-                e.stopPropagation();
-
-                // Buscar el elemento padre product-item
-                const productItem = e.target.closest('.product-item');
-
-                if (productItem) {
-                    const productId = productItem.dataset.product;
-                    if (productId) {
-                        window.location.href = `producto-detalle.html?producto=${productId}`;
-                    }
-                }
+                window.location.href = `producto-detalle.html?producto=${encodeURIComponent(productId)}`;
             }
         });
     },
 
     // ============= PRODUCTOS DESTACADOS =============
     initFeaturedProducts() {
-        // Manejar clicks en las cards de productos destacados
         document.addEventListener('click', (e) => {
-            // Si es el botón "Comprar Ahora", manejar la compra
-            if (e.target.classList.contains('featured-product-card__btn') ||
-                e.target.closest('.featured-product-card__btn')) {
+            const card = e.target.closest('.featured-product-card');
+            if (!card) return;
 
+            const productId = card.dataset.productId;
+            if (!productId) return;
+
+            if (e.target.closest('.featured-product-card__btn')) {
                 e.preventDefault();
-                e.stopPropagation();
-
-                const featuredCard = e.target.closest('.featured-product-card');
-                if (featuredCard) {
-                    const productId = featuredCard.dataset.productId;
-
-                    // Datos de productos destacados
-                    const featuredProducts = {
-                        'ventana-corredera-120x150': {
-                            name: 'Ventana Corredera 2 Hojas',
-                            specs: '120 x 150 cm - Aluminio Blanco',
-                            price: '450€',
-                            category: 'ventana-corredera',
-                            type: 'ventana-corredera-2hojas'
-                        },
-                        'puerta-entrada-premium': {
-                            name: 'Puerta de Entrada Premium',
-                            specs: '90 x 210 cm - Acabado Roble',
-                            price: '780€',
-                            category: 'puerta-entrada',
-                            type: 'puerta-entrada-blindada'
-                        },
-                        'mosquitera-enrollable-80x180': {
-                            name: 'Mosquitera Enrollable',
-                            specs: '80 x 180 cm - Color Blanco',
-                            price: '149€',
-                            category: 'mosquitera-enrollable',
-                            type: 'mosquitera-enrollable-vertical'
-                        }
-                    };
-
-                    const product = featuredProducts[productId];
-
-                    if (product) {
-                        // Guardar información en sessionStorage con modo compra
-                        sessionStorage.setItem('purchaseMode', 'true');
-                        sessionStorage.setItem('quoteProductId', product.category);
-                        sessionStorage.setItem('quoteTypeId', product.type);
-                        sessionStorage.setItem('quoteProduct', product.name);
-                        sessionStorage.setItem('quoteType', product.specs);
-                        sessionStorage.setItem('productPrice', product.price);
-
-                        // Scroll al formulario
-                        const contactSection = document.getElementById('contacto');
-                        if (contactSection) {
-                            contactSection.scrollIntoView({ behavior: 'smooth' });
-                        }
-
-                        // Esperar un poco y luego rellenar el formulario
-                        setTimeout(() => {
-                            this.prefillFormFromQuote();
-                        }, 500);
-                    }
-                }
+                startFeaturedPurchase(productId);
                 return;
             }
 
-            // Si se hace click en cualquier otra parte de la card, ir al detalle
-            const featuredCard = e.target.closest('.featured-product-card');
-            if (featuredCard && !e.target.closest('.featured-product-card__btn')) {
-                const productId = featuredCard.dataset.productId;
-                if (productId) {
-                    sessionStorage.setItem('selectedProductId', productId);
-                    window.location.href = 'producto-destacado-detalle.html';
-                }
+            if (!e.target.closest('a')) {
+                window.location.href = getFeaturedProductUrl(productId);
+            }
+        });
+
+        // Accesibilidad: las tarjetas se pueden abrir con el teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const card = e.target.closest?.('.featured-product-card');
+            if (card && e.target === card) {
+                e.preventDefault();
+                window.location.href = getFeaturedProductUrl(card.dataset.productId);
             }
         });
     },
@@ -629,115 +556,60 @@ const App = {
         if (slides.length === 0 || dots.length === 0) return;
 
         let currentSlide = 0;
-        const slideInterval = 6000; // 6 segundos por slide
-        let autoplayInterval;
+        const slideInterval = 6000;
+        let autoplayInterval = null;
 
-        const goToSlide = (slideIndex) => {
-            // Remover clase activa de todos los slides y dots
-            slides.forEach(slide => slide.classList.remove('hero__slide--active'));
-            dots.forEach(dot => dot.classList.remove('hero__carousel-dot--active'));
-
-            // Añadir clase activa al slide y dot actual
-            slides[slideIndex].classList.add('hero__slide--active');
-            dots[slideIndex].classList.add('hero__carousel-dot--active');
-
-            currentSlide = slideIndex;
-        };
-
-        const nextSlide = () => {
-            const next = (currentSlide + 1) % slides.length;
-            goToSlide(next);
-        };
-
-        const startAutoplay = () => {
-            autoplayInterval = setInterval(nextSlide, slideInterval);
+        const goToSlide = (index) => {
+            slides.forEach((slide, i) => {
+                const active = i === index;
+                slide.classList.toggle('hero__slide--active', active);
+                slide.setAttribute('aria-hidden', String(!active));
+                slide.inert = !active;
+            });
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('hero__carousel-dot--active', i === index);
+                dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+            });
+            currentSlide = index;
         };
 
         const stopAutoplay = () => {
             clearInterval(autoplayInterval);
+            autoplayInterval = null;
         };
 
-        // Navegación manual por dots
+        const startAutoplay = () => {
+            stopAutoplay(); // nunca dejar dos intervalos en marcha
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            autoplayInterval = setInterval(() => goToSlide((currentSlide + 1) % slides.length), slideInterval);
+        };
+
         dots.forEach((dot, index) => {
             dot.addEventListener('click', () => {
-                stopAutoplay();
                 goToSlide(index);
                 startAutoplay();
             });
         });
 
-        // Iniciar autoplay
-        startAutoplay();
-
-        // Pausar autoplay cuando el usuario interactúa
         const heroSection = document.querySelector('.hero');
-        if (heroSection) {
-            heroSection.addEventListener('mouseenter', stopAutoplay);
-            heroSection.addEventListener('mouseleave', startAutoplay);
-        }
-    }
-};
+        heroSection?.addEventListener('mouseenter', stopAutoplay);
+        heroSection?.addEventListener('mouseleave', startAutoplay);
+        heroSection?.addEventListener('focusin', stopAutoplay);
+        heroSection?.addEventListener('focusout', startAutoplay);
+        document.addEventListener('visibilitychange', () => {
+            document.hidden ? stopAutoplay() : startAutoplay();
+        });
 
-// ============= UTILIDADES =============
-const Utils = {
-    // Formatear número de teléfono para WhatsApp
-    formatPhoneForWhatsApp(phone) {
-        return phone.replace(/\D/g, '');
+        goToSlide(0);
+        startAutoplay();
     },
-    
-    // Detectar si es dispositivo móvil
-    isMobile() {
-        return window.innerWidth <= 768;
-    },
-    
-    // Debounce para optimizar eventos
-    debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
+
+    initFooterYear() {
+        document.querySelectorAll('[data-current-year]').forEach(el => {
+            el.textContent = new Date().getFullYear();
+        });
     }
 };
 
 // ============= INICIALIZACIÓN =============
-document.addEventListener('DOMContentLoaded', () => {
-    App.init();
-    
-    // Log de bienvenida
-    console.log('%c🏗️ Industrias Dos Vientos', 'font-size: 20px; font-weight: bold; color: #3498db;');
-    console.log('%cWeb desarrollada con ❤️ usando HTML, CSS y JavaScript', 'color: #7f8c8d;');
-    
-    // Detectar cambios de orientación
-    window.addEventListener('orientationchange', () => {
-        location.reload();
-    });
-});
-
-// ============= MANEJO DE ERRORES GLOBAL =============
-window.addEventListener('error', (e) => {
-    console.error('Error detectado:', e.error);
-});
-
-// ============= OPTIMIZACIÓN DE RENDIMIENTO =============
-// Lazy loading para imágenes
-if ('loading' in HTMLImageElement.prototype) {
-    const images = document.querySelectorAll('img[loading="lazy"]');
-    images.forEach(img => {
-        img.src = img.dataset.src || img.src;
-    });
-} else {
-    // Fallback para navegadores que no soportan lazy loading
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.3.2/lazysizes.min.js';
-    document.body.appendChild(script);
-}
-
-// ============= EXPORT (para testing o módulos) =============
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { App, Utils };
-}
+document.addEventListener('DOMContentLoaded', () => App.init());

@@ -2,7 +2,7 @@
 const CONFIG = {
     // Contact Information
     PHONE: '605431127',
-    PHONE_FORMATTED: '+34 605 43 11 27',
+    PHONE_FORMATTED: '+34 605 431 127',
     EMAIL: 'info@industriasdosvientos.com',
     ADDRESS: 'Pozo Alcón, Jaén',
 
@@ -10,9 +10,14 @@ const CONFIG = {
     WHATSAPP_NUMBER: '34605431127', // Formato internacional sin +
     WHATSAPP_MESSAGE: 'Hola, me gustaría solicitar información',
 
+    // Cloudflare Turnstile (captcha invisible, opcional).
+    // Para activarlo: crea un widget gratis en https://dash.cloudflare.com/?to=/:account/turnstile,
+    // pega aquí la "Site Key" y define TURNSTILE_SECRET_KEY en el .env del servidor.
+    TURNSTILE_SITE_KEY: '',
+
     // Business Hours
     HOURS: {
-        weekdays: 'Lunes - Viernes: 8:00 - 18:00',
+        weekdays: 'Lunes - Viernes: 9:00 - 19:00',
         saturday: 'Sábados: 9:00 - 14:00',
         sunday: 'Domingos: Cerrado'
     },

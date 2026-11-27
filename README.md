@@ -266,11 +266,27 @@ El sitio incluye:
 4. Crea un archivo `sitemap.xml`
 5. Añade Google Analytics
 
-## 🔒 Seguridad
+## 🔒 Seguridad y protección anti-spam
 
-- Las credenciales de EmailJS están en el cliente (es seguro, EmailJS las valida)
-- No almacenamos información de usuarios
-- Validación de formularios en cliente y servidor (EmailJS)
+El formulario se envía a `POST /api/contact` (server.js) y se envía por email con Resend.
+Variables de entorno: ver `.env.example`.
+
+Capas anti-bots del formulario:
+1. **Honeypot**: campo oculto `website`; si viene relleno, es un bot.
+2. **Token firmado** (`GET /api/form-token`): obliga a cargar la web antes de enviar y
+   descarta envíos hechos en menos de 4 segundos o con tokens reutilizados.
+3. **Comprobación de origen**: solo se aceptan peticiones desde el propio dominio.
+4. **Límite por IP**: 6 envíos cada 10 minutos y 15 al día.
+5. **Filtro de contenido**: enlaces, alfabetos no latinos, palabras típicas de spam
+   (SEO, crypto, casino...) y nombres aleatorios.
+6. **Cloudflare Turnstile (opcional)**: rellena `TURNSTILE_SITE_KEY` en `js/config.js`
+   y `TURNSTILE_SECRET_KEY` en `.env` para activarlo.
+
+A los bots detectados se les responde "éxito" para no darles pistas; el bloqueo queda
+registrado en los logs del servidor como `[contact] Spam bloqueado (motivo)`.
+
+El servidor solo publica `css/`, `js/`, `assets/`, `includes/` y las páginas HTML públicas
+(nunca `server.js`, `package.json` ni `.env`).
 
 ## 📞 Soporte
 
