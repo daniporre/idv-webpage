@@ -196,3 +196,174 @@
 }
 
 /* ============= CONTINÚA CON EL FOOTER... ============= */
+/* ============= RESEÑAS DE WALLAPOP ============= */
+.wallapop-reviews {
+    margin-top: var(--spacing-3xl);
+    padding-top: var(--spacing-3xl);
+    border-top: 1px solid var(--color-gray-200);
+}
+
+/* El widget de Google queda justo debajo, sin doble separador */
+.reviews-block {
+    scroll-margin-top: 90px;
+}
+
+.wallapop-reviews + .location__reviews {
+    margin-top: var(--spacing-2xl);
+    padding-top: 0;
+    border-top: 0;
+}
+
+.wallapop-reviews__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-lg);
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-xl);
+}
+
+.wallapop-reviews__title {
+    font-family: var(--font-primary);
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-gray-900);
+    line-height: 1.2;
+}
+
+.wallapop-reviews__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.wallapop-reviews__score {
+    font-family: var(--font-primary);
+    font-size: 2.75rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-gray-900);
+    line-height: 1;
+}
+
+.wallapop-reviews__summary-stars,
+.wallapop-review__stars {
+    display: flex;
+    gap: 2px;
+    color: #f5b301;
+}
+
+.wallapop-reviews__summary-stars svg,
+.wallapop-review__stars svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.wallapop-reviews__count {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-600);
+}
+
+/* Carrusel horizontal con scroll nativo (táctil y teclado) */
+.wallapop-reviews__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 2 * var(--spacing-lg)) / 3);
+    gap: var(--spacing-lg);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 4px var(--spacing-md);
+    scrollbar-width: thin;
+}
+
+.wallapop-review {
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    background: var(--color-white);
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: var(--shadow-sm);
+}
+
+.wallapop-review__text {
+    margin: 0;
+    flex: 1;
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+    color: var(--color-gray-700);
+}
+
+.wallapop-review__item {
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-500);
+}
+
+.wallapop-review__author {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-gray-100);
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-900);
+}
+
+.wallapop-review__avatar {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #13c1ac;
+    color: var(--color-white);
+    font-family: var(--font-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.wallapop-review__date {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-500);
+}
+
+.wallapop-reviews__cta {
+    margin-top: var(--spacing-lg);
+    text-align: center;
+}
+
+@media (max-width: 1024px) {
+    .wallapop-reviews__track {
+        grid-auto-columns: calc((100% - var(--spacing-lg)) / 2);
+    }
+}
+
+@media (max-width: 640px) {
+    .wallapop-reviews__track {
+        grid-auto-columns: 85%;
+    }
+
+    .wallapop-reviews__title {
+        font-size: var(--font-size-2xl);
+    }
+}
+
+.google-reviews__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
+}
+
+
+/* La barra de "compartir" del widget de Elfsight se sale por la derecha en móvil */
+.location__reviews {
+    overflow-x: clip;
+}

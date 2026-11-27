@@ -87,6 +87,9 @@
                         <a href="#servicios" class="nav__link">Servicios</a>
                     </li>
                     <li class="nav__item">
+                        <a href="#opiniones" class="nav__link">Opiniones</a>
+                    </li>
+                    <li class="nav__item">
                         <a href="#faq" class="nav__link">FAQ</a>
                     </li>
                     <li class="nav__item">
@@ -108,8 +111,81 @@
         </nav>
     </header>
 
+    <section id="inicio" class="top">
+        <!-- Valoraciones destacadas, fuera del carrusel: llevan a la sección de opiniones -->
+        <div class="ratings-strip">
+            <div class="container">
+                <a href="#opiniones" class="trust-strip"
+                    aria-label="Excelente: 5,0 en Google y 4,9 en Wallapop, más de 250 opiniones de clientes. Ver opiniones">
+                    <span class="trust-strip__summary">
+                        <span class="trust-strip__avatars" aria-hidden="true"><span class="trust-strip__avatar" style="--avatar: #13c1ac">M</span><span class="trust-strip__avatar" style="--avatar: #3498db">B</span><span class="trust-strip__avatar" style="--avatar: #e67e22">J</span><span class="trust-strip__avatar" style="--avatar: #9b59b6">E</span><span class="trust-strip__avatar" style="--avatar: #27ae60">L</span></span>
+                        <span class="trust-strip__summary-text">
+                            <strong class="trust-strip__label">Excelente</strong>
+                            <span class="trust-strip__sub">+250 clientes satisfechos</span>
+                        </span>
+                    </span>
+
+                    <span class="trust-strip__badges">
+                    <span class="trust-badge">
+                        <svg class="trust-badge__logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+                        <span class="trust-badge__body">
+                            <span class="trust-badge__top">
+                                <span class="trust-badge__score">5,0</span>
+                                <span class="stars" style="--rating: 100%" role="img" aria-label="5,0 de 5 estrellas en Google">
+                                <span class="stars__base" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></span>
+                                <span class="stars__fill" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></span>
+                            </span>
+                            </span>
+                            <span class="trust-badge__meta">6 reseñas en <strong>Google</strong></span>
+                        </span>
+                    </span>
+                    <span class="trust-badge">
+                        <svg class="trust-badge__logo" viewBox="4 2 40 40" aria-hidden="true"><path fill="#13c1ac" d="M4 16C4 8.268 10.268 2 18 2h12c7.732 0 14 6.268 14 14v12c0 7.732-6.268 14-14 14H18c-7.732 0-14-6.268-14-14z"/><path fill="#fff" fill-rule="evenodd" d="M35.365 22.003c-.437-2.2-1.814-3.245-2.162-3.462a.46.46 0 0 1-.232-.444c.122-4.045-2.744-7.536-6.744-7.526-2.556.007-4.152 1.151-5.47 2.722-.15.177-.411.158-.615.05-2.582-1.38-5.657-.45-6.957 2.106-1.128 2.216-.68 4.74 1.151 6.385a.55.55 0 0 1 .094.693c-1.598 2.572-.872 5.994 1.625 7.64a5.23 5.23 0 0 0 4.573.596c.271-.08.467 0 .599.21 1.657 2.515 4.983 3.233 7.467 1.569a5.62 5.62 0 0 0 2.429-4.017c.024-.2.152-.39.342-.44 3.697-.974 4.205-4.55 3.9-6.082m-6.172 5.369a3.7 3.7 0 0 1-.57 1.882c-1.063 1.684-3.25 2.161-4.886 1.066-1.635-1.095-2.098-3.348-1.035-5.032a.765.765 0 0 0-.212-1.043.73.73 0 0 0-1.026.214 5.48 5.48 0 0 0-.981 3.79.506.506 0 0 1-.393.555 3.6 3.6 0 0 1-2.56-.421c-1.777-1.039-2.4-3.364-1.392-5.195.113-.202.322-.324.557-.261.455.13.925.192 1.396.187a.683.683 0 0 0 .668-.698.686.686 0 0 0-.631-.686c-.663-.042-1.28-.189-1.823-.585-1.662-1.21-1.938-3.448-.785-5.068 1.1-1.547 3.307-1.866 4.902-.56.007.005.054.054.06.06.314.234.858.105 1.035-.25.345-.697.895-1.164 1.182-1.379 2.266-1.695 5.166-1.446 6.984.747 1.87 2.256 1.566 5.546-.805 7.519-.315.261-.341.752-.076 1.068.252.3.704.353 1.012.113.808-.628 1.558-1.485 2.022-2.413a.6.6 0 0 1 .194-.232c.234-.144.534-.03.673.211.288.5.54 1.246.572 1.825.113 2.006-1.424 3.73-3.37 3.846-.459.019-.71.286-.712.74"/></svg>
+                        <span class="trust-badge__body">
+                            <span class="trust-badge__top">
+                                <span class="trust-badge__score">4,9</span>
+                                <span class="stars" style="--rating: 98%" role="img" aria-label="4,9 de 5 estrellas en Wallapop">
+                                <span class="stars__base" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></span>
+                                <span class="stars__fill" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></span>
+                            </span>
+                            </span>
+                            <span class="trust-badge__meta">246 valoraciones en <strong>Wallapop</strong></span>
+                        </span>
+                    </span>
+                    </span>
+
+                    <span class="trust-strip__quotes" aria-hidden="true">
+                        <span class="trust-strip__quote is-active">
+                            <span class="trust-strip__quote-text">“Sin duda volveré a encargarles otra.”</span>
+                            <span class="trust-strip__quote-author">Marcos R. · cliente en Wallapop</span>
+                        </span>
+                        <span class="trust-strip__quote">
+                            <span class="trust-strip__quote-text">“La relación calidad-precio, excelente.”</span>
+                            <span class="trust-strip__quote-author">BiniArt C. · cliente en Wallapop</span>
+                        </span>
+                        <span class="trust-strip__quote">
+                            <span class="trust-strip__quote-text">“Material de primera, rápido y de buena calidad.”</span>
+                            <span class="trust-strip__quote-author">Mileidis D. · cliente en Wallapop</span>
+                        </span>
+                        <span class="trust-strip__quote">
+                            <span class="trust-strip__quote-text">“Muy bien protegido, llegó en perfecto estado.”</span>
+                            <span class="trust-strip__quote-author">L. Tomas F. · cliente en Wallapop</span>
+                        </span>
+                        <span class="trust-strip__quote">
+                            <span class="trust-strip__quote-text">“Una comunicación perfecta.”</span>
+                            <span class="trust-strip__quote-author">Javier · cliente en Wallapop</span>
+                        </span>
+                    </span>
+
+                    <span class="trust-strip__cta">Ver opiniones
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+
     <!-- Hero Section -->
-    <section class="hero" id="inicio">
+    <section class="hero">
         <div class="hero__background">
             <img src="assets/images/hero-image.png" alt="" class="hero__background-img" fetchpriority="high">
             <div class="hero__overlay"></div>
@@ -149,6 +225,8 @@
                         <p class="hero__description">
                             Descubre nuestra selección de productos con precio fijo, listos para comprar
                         </p>
+                        <!-- Se rellena desde FEATURED_PRODUCTS_DATA (js/featured-product-detail.js) -->
+                        <div class="hero__featured" id="hero-featured"></div>
                         <div class="hero__buttons">
                             <a href="productos-destacados-listado.html" class="btn btn--primary">Ver Todos</a>
                             <a href="#productos-destacados" class="btn btn--secondary btn--secondary-hero">Más
@@ -174,6 +252,7 @@
                     d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
             </svg>
         </a>
+    </section>
     </section>
 
     <!-- Featured Products Section -->
@@ -885,10 +964,136 @@
                 </div>
             </div>
 
+            <!-- Reseñas de Wallapop (seleccionadas de https://es.wallapop.com/user/javierm-289918871/reviews) -->
+            <div class="reviews-block" id="opiniones">
+            <div class="wallapop-reviews">
+                <div class="wallapop-reviews__header">
+                    <div>
+                        <span class="location__badge">Opiniones de clientes</span>
+                        <h3 class="wallapop-reviews__title">Lo que dicen en Wallapop</h3>
+                    </div>
+                    <div class="wallapop-reviews__summary">
+                        <span class="wallapop-reviews__score">4,9</span>
+                        <span>
+                            <span class="wallapop-reviews__summary-stars" role="img" aria-label="4,9 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></span>
+                            <span class="wallapop-reviews__count">246 valoraciones · más de 400 ventas</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="wallapop-reviews__track" tabindex="0" aria-label="Reseñas de clientes en Wallapop">
+                    <article class="wallapop-review">
+                        <div class="wallapop-review__stars" role="img" aria-label="5 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+                        <blockquote class="wallapop-review__text">“La ventana vino muy bien embalada y protegida, la ventana me la hizo a la medida que yo necesitaba, y me encaja de 10. Muy contento con el trato de la empresa, sin duda volveré a encargarles otra.”</blockquote>
+                        <p class="wallapop-review__item">Compró: Ventana aluminio gris antracita 50x24</p>
+                        <footer class="wallapop-review__author">
+                            <span class="wallapop-review__avatar" aria-hidden="true">M</span>
+                            <span>
+                                <strong>Marcos R.</strong>
+                                <span class="wallapop-review__date">julio 2026</span>
+                            </span>
+                        </footer>
+                    </article>
+                    <article class="wallapop-review">
+                        <div class="wallapop-review__stars" role="img" aria-label="5 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+                        <blockquote class="wallapop-review__text">“Muy buen profesional, envió el producto hasta Mallorca sin ningún problema, la relación calidad-precio, excelente. Volvería a repetir sin dudarlo.”</blockquote>
+                        <p class="wallapop-review__item">Compró: Ventana aluminio lacado blanco 42x46</p>
+                        <footer class="wallapop-review__author">
+                            <span class="wallapop-review__avatar" aria-hidden="true">B</span>
+                            <span>
+                                <strong>BiniArt C.</strong>
+                                <span class="wallapop-review__date">diciembre 2025</span>
+                            </span>
+                        </footer>
+                    </article>
+                    <article class="wallapop-review">
+                        <div class="wallapop-review__stars" role="img" aria-label="5 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+                        <blockquote class="wallapop-review__text">“Producto de buena calidad, una comunicación perfecta, y soluciones a tus demandas. Envío muy rápido y con un packaging perfecto, muy bien empaquetado.”</blockquote>
+                        <p class="wallapop-review__item">Compró: Ventana aluminio lacada blanco 40x40</p>
+                        <footer class="wallapop-review__author">
+                            <span class="wallapop-review__avatar" aria-hidden="true">J</span>
+                            <span>
+                                <strong>Javier</strong>
+                                <span class="wallapop-review__date">noviembre 2025</span>
+                            </span>
+                        </footer>
+                    </article>
+                    <article class="wallapop-review">
+                        <div class="wallapop-review__stars" role="img" aria-label="5 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+                        <blockquote class="wallapop-review__text">“Buen trato con Javier, excelente vendedor, todo perfecto, todo bien embalado. Lo recomiendo 100%, volveremos a seguir en contacto para seguir comprando.”</blockquote>
+                        <p class="wallapop-review__item">Compró: Pack de 2 ventanas aluminio</p>
+                        <footer class="wallapop-review__author">
+                            <span class="wallapop-review__avatar" aria-hidden="true">E</span>
+                            <span>
+                                <strong>Encarni H.</strong>
+                                <span class="wallapop-review__date">enero 2025</span>
+                            </span>
+                        </footer>
+                    </article>
+                    <article class="wallapop-review">
+                        <div class="wallapop-review__stars" role="img" aria-label="5 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+                        <blockquote class="wallapop-review__text">“Buen trato, rapidez a la hora de contestar, facilidad para hacer trato. El envío muy rápido y muy bien protegido, llegó en perfecto estado.”</blockquote>
+                        <p class="wallapop-review__item">Compró: Ventana aluminio 1 hoja</p>
+                        <footer class="wallapop-review__author">
+                            <span class="wallapop-review__avatar" aria-hidden="true">L</span>
+                            <span>
+                                <strong>L. Tomas F.</strong>
+                                <span class="wallapop-review__date">agosto 2025</span>
+                            </span>
+                        </footer>
+                    </article>
+                    <article class="wallapop-review">
+                        <div class="wallapop-review__stars" role="img" aria-label="5 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+                        <blockquote class="wallapop-review__text">“Profesional excelente. Muy centrado y con muy buena comunicación con el cliente. Para mí un 10. Material de primera, rápido y de buena calidad.”</blockquote>
+                        <p class="wallapop-review__item">Compró: Ventana aluminio pequeña de 30x30</p>
+                        <footer class="wallapop-review__author">
+                            <span class="wallapop-review__avatar" aria-hidden="true">M</span>
+                            <span>
+                                <strong>Mileidis D.</strong>
+                                <span class="wallapop-review__date">febrero 2026</span>
+                            </span>
+                        </footer>
+                    </article>
+                    <article class="wallapop-review">
+                        <div class="wallapop-review__stars" role="img" aria-label="5 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+                        <blockquote class="wallapop-review__text">“Ventana de buena calidad, viene perfectamente embalado, el trato con el vendedor excelente en todo momento, muy atento a todo.”</blockquote>
+                        <p class="wallapop-review__item">Compró: Ventana aluminio blanco 1 hoja</p>
+                        <footer class="wallapop-review__author">
+                            <span class="wallapop-review__avatar" aria-hidden="true">K</span>
+                            <span>
+                                <strong>Kike</strong>
+                                <span class="wallapop-review__date">junio 2025</span>
+                            </span>
+                        </footer>
+                    </article>
+                    <article class="wallapop-review">
+                        <div class="wallapop-review__stars" role="img" aria-label="5 de 5 estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+                        <blockquote class="wallapop-review__text">“Trato inmejorable. Persona atenta y con ganas de mejorar en su atención, ya que siendo mi segunda compra aplicó la mejora que le propuse.”</blockquote>
+                        <p class="wallapop-review__item">Compró: Ventana aluminio lacada</p>
+                        <footer class="wallapop-review__author">
+                            <span class="wallapop-review__avatar" aria-hidden="true">C</span>
+                            <span>
+                                <strong>Cláudio R.</strong>
+                                <span class="wallapop-review__date">abril 2025</span>
+                            </span>
+                        </footer>
+                    </article>
+                </div>
+
+                <div class="wallapop-reviews__cta">
+                    <a href="https://es.wallapop.com/user/javierm-289918871/reviews" class="btn btn--secondary"
+                        target="_blank" rel="noopener noreferrer">Ver todas las valoraciones en Wallapop</a>
+                </div>
+            </div>
+
             <!-- Elfsight Google Reviews | IndustriasDosVientos-Widget -->
             <div class="location__reviews">
+                <div class="google-reviews__header">
+                    <h3 class="wallapop-reviews__title">Reseñas en Google</h3>
+                </div>
                 <script src="https://elfsightcdn.com/platform.js" async></script>
                 <div class="elfsight-app-e8c0d7e1-bc38-41a0-ab46-f20ffbaf2f33" data-elfsight-app-lazy></div>
+            </div>
             </div>
         </div>
     </section>

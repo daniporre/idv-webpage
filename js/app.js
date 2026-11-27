@@ -19,6 +19,8 @@ const App = {
         this.initProductTabs();
         this.initProductDetail();
         this.initFeaturedProducts();
+        this.initHeroFeatured();
+        this.initTrustQuotes();
         this.initHeroCarousel();
         this.initFooterYear();
     },
@@ -546,6 +548,68 @@ const App = {
                 window.location.href = getFeaturedProductUrl(card.dataset.productId);
             }
         });
+    },
+
+    // ============= CITAS ROTATIVAS EN LA FRANJA DE VALORACIONES =============
+    initTrustQuotes() {
+        const quotes = document.querySelectorAll('.trust-strip__quote');
+        if (quotes.length < 2) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        let current = 0;
+        setInterval(() => {
+            if (document.hidden) return;
+            quotes[current].classList.remove('is-active');
+            current = (current + 1) % quotes.length;
+            quotes[current].classList.add('is-active');
+        }, 5000);
+    },
+
+    // ============= PRODUCTOS EN EL SLIDE "DESTACADOS" =============
+    initHeroFeatured() {
+        const container = document.getElementById('hero-featured');
+        const products = window.featuredProducts;
+        if (!container || !Array.isArray(products) || products.length === 0) return;
+
+        // Primero las ofertas (tienen precio anterior), luego el resto, hasta 3
+        const selection = [...products]
+            .sort((a, b) => Number(Boolean(b.originalPrice)) - Number(Boolean(a.originalPrice)))
+            .slice(0, 3);
+
+        const make = (tag, className, text) => {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            if (text) el.textContent = text;
+            return el;
+        };
+
+        container.replaceChildren(...selection.map(product => {
+            const card = make('a', 'hero-product');
+            card.href = getFeaturedProductUrl(product.id);
+
+            const imageWrap = make('span', 'hero-product__image');
+            const img = make('img');
+            img.src = product.image;
+            img.alt = '';
+            img.loading = 'lazy';
+            imageWrap.appendChild(img);
+            if (product.originalPrice) imageWrap.appendChild(make('span', 'hero-product__badge', 'Oferta'));
+
+            const info = make('span', 'hero-product__info');
+            const price = make('span', 'hero-product__price');
+            if (product.originalPrice) price.appendChild(make('span', 'hero-product__price-old', product.originalPrice));
+            price.appendChild(document.createTextNode(product.price));
+            info.append(
+                make('span', 'hero-product__name', product.title),
+                make('span', 'hero-product__specs', product.specs),
+                price
+            );
+            [info.children[0], info.children[1], info.children[2]].forEach(el => { el.style.display = 'block'; });
+
+            card.append(imageWrap, info);
+            card.setAttribute('aria-label', `${product.title}, ${product.price}`);
+            return card;
+        }));
     },
 
     // ============= HERO CAROUSEL =============
