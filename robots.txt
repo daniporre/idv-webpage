@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://industriasdosvientos.com/sitemap.xml
+Sitemap: https://www.industriasdosvientos.com/sitemap.xml

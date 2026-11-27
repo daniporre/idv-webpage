@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const crypto = require('crypto');
 const path = require('path');
+const fs = require('fs');
 const { Resend } = require('resend');
 
 const app = express();
@@ -373,15 +374,38 @@ const PUBLIC_FILES = new Set([
     'sitemap.xml'
 ]);
 
-app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+// ============= VERSIONADO DE CSS/JS (cache busting) =============
+// Los CSS/JS se cachean 7 días en el navegador. Para que cada despliegue llegue al momento,
+// las páginas HTML se sirven con "?v=<commit>" en cada <link>/<script> local: al cambiar
+// el commit cambia la URL y el navegador descarga la versión nueva.
+const ASSET_VERSION = (process.env.RENDER_GIT_COMMIT || '').slice(0, 8) || Date.now().toString(36);
+const ASSET_REF_REGEX = /(href|src)="((?:css|js)\/[^"?#]+\.(?:css|js))"/g;
+const pageCache = new Map();
+
+function renderPage(file) {
+    if (!IS_DEV && pageCache.has(file)) return pageCache.get(file);
+    const html = fs.readFileSync(path.join(__dirname, file), 'utf8')
+        .replace(ASSET_REF_REGEX, `$1="$2?v=${ASSET_VERSION}"`);
+    if (!IS_DEV) pageCache.set(file, html);
+    return html;
+}
+
+function sendPage(res, file, status = 200) {
+    if (!file.endsWith('.html')) {
+        return res.status(status).sendFile(path.join(__dirname, file), { maxAge: IS_DEV ? 0 : '1h' });
+    }
+    // El HTML nunca se cachea: así siempre apunta a la última versión de CSS/JS
+    res.setHeader('Cache-Control', 'no-cache');
+    res.status(status).type('html').send(renderPage(file));
+}
+
+app.get('/', (_req, res) => sendPage(res, 'index.html'));
 
 app.get('/:file', (req, res, next) => {
     if (!PUBLIC_FILES.has(req.params.file)) return next();
-    res.sendFile(path.join(__dirname, req.params.file), { maxAge: IS_DEV ? 0 : '1h' });
+    sendPage(res, req.params.file);
 });
 
-app.use((_req, res) => {
-    res.status(404).sendFile(path.join(__dirname, 'index.html'));
-});
+app.use((_req, res) => sendPage(res, 'index.html', 404));
 
 app.listen(PORT, () => console.log(`Servidor iniciado en puerto ${PORT}`));
